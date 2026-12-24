@@ -1,10 +1,7 @@
 """Deterministic matching engine.
 
-Score = w_skill * skill_score + w_cosine * cosine_score + w_city * city_bonus
-
-Weights default to 55 / 30 / 15. When the offer has no recognizable skill,
-the skill weight is dropped and the remaining weights are renormalized to
-75 / 25 so the offer is not unfairly penalized.
+the skill weight is dropped and the remaining weights are renormalized
+to 0.30/0.45 ≈ 0.667 (cosine) and 0.15/0.45 ≈ 0.333 (city).
 """
 
 import math

@@ -19,7 +19,7 @@ obtenu.
   hash de titre + entreprise + ville.
 - **Matching explicable** : score pondéré
   `0.55 × compétences + 0.30 × cosinus TF-IDF + 0.15 × bonus ville`,
-  renormalisé à 0.75 / 0.25 lorsque l'offre ne contient aucune compétence
+  renormalisé à 0.667 / 0.333 (0.30/0.45 et 0.15/0.45) lorsque l'offre ne contient aucune compétence
   identifiable. Chaque score est accompagné d'une explication textuelle.
 - **Lettres de motivation** : génération via Groq (Llama 3.1 8B) si
   `LLM_API_KEY` est définie, sinon template Python hors-ligne. Le prompt
@@ -151,7 +151,7 @@ score = 0.55 × (skills_matchés / skills_détectés)
 ```
 
 Si l'offre ne contient aucune compétence identifiable dans la liste
-`src/cv_parser.py:SKILLS`, les poids sont renormalisés à `0.75 / 0.25`
+`src/cv_parser.py:SKILLS`, le poids compétences est retiré et les deux autres sont renormalisés pour sommer à 1 : `0.30/0.45 ≈ 0.667` (cosinus TF-IDF) et `0.15/0.45 ≈ 0.333` (bonus ville)
 pour ne pas pénaliser artificiellement l'offre.
 
 La liste `SKILLS` de `src/cv_parser.py` est l'unique source de vérité,
