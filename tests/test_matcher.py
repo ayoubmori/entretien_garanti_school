@@ -41,11 +41,18 @@ class TestMatcher(unittest.TestCase):
                            "tableaux de bord, indicateurs métier.",
         }
         result = compare_cv_and_job(profile, job, [job["description"]])
-        # With no recognizable skills, the remaining weights are
-        # renormalized: 0.30/0.45 ≈ 0.667, 0.15/0.45 ≈ 0.333.
+        # With no recognizable skills, the remaining 0.30 / 0.15 weights
+        # are renormalized: 0.30/0.45 ≈ 0.667 and 0.15/0.45 ≈ 0.333.
         self.assertGreater(result["score"], 0.2)
         self.assertEqual(result["city_bonus"], 1.0)
         self.assertEqual(result["skill_score"], 0.0)
+        # Regression: verify the exact renormalized formula.
+        expected = round(
+            (0.30 / 0.45) * result["cosine_score"]
+            + (0.15 / 0.45) * result["city_bonus"],
+            3,
+        )
+        self.assertAlmostEqual(result["score"], expected, places=3)
 
     def test_empty_profile_no_crash(self):
         job = {"title": "T", "company": "C", "city": "", "description": ""}
