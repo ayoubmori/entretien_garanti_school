@@ -1,0 +1,8 @@
+[
+  {"source": "demo", "title": "Stage PFE Data Analyst (H/F)", "company": "DataMaroc", "city": "Casablanca", "description": "Analyse de données avec Python, SQL et Power BI. Tableaux de bord KPI.", "date_posted": "2026-12-01", "url": "https://example.com/job1"},
+  {"source": "demo", "title": "Junior Data Engineer", "company": "TechAtlas", "city": "Rabat", "description": "Pipelines ETL en Python, SQL, Spark et Docker.", "date_posted": "2026-12-02", "url": "https://example.com/job2"},
+  {"source": "demo", "title": "Stagiaire Business Intelligence", "company": "FinCorp", "city": "Casablanca", "description": "Power BI, Tableau, Excel et modélisation SQL.", "date_posted": "2026-12-03", "url": "https://example.com/job3"},
+  {"source": "demo", "title": "Développeur Python / FastAPI", "company": "CloudMaghreb", "city": "Tanger", "description": "APIs REST Python, FastAPI, Git et Docker.", "date_posted": "2026-12-03", "url": "https://example.com/job4"},
+  {"source": "demo", "title": "Data Scientist Junior", "company": "AI Labs", "city": "Casablanca", "description": "Machine learning, Python, Pandas, SQL et visualisation.", "date_posted": "2026-12-04", "url": "https://example.com/job5"},
+  {"source": "demo", "title": "Data Analyst (Remote)", "company": "EuroData", "city": "Paris", "description": "Reporting SQL, Power BI, Python et gestion de données.", "date_posted": "2026-12-05", "url": "https://example.com/job6"}
+]
