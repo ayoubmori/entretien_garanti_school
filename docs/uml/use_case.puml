@@ -1,0 +1,67 @@
+@startuml
+left to right direction
+
+actor "Candidat" as user
+actor "Arbeitnow API" as arbeitnow
+actor "Remotive API" as remotive
+actor "Groq API\n(optionnel)" as groq
+
+rectangle "Entretien Garanti" {
+  usecase UC1  as "Créer un compte"
+  usecase UC2  as "Se connecter"
+  usecase UC3  as "Se déconnecter"
+  usecase UC4  as "Importer un CV (PDF/DOCX)"
+  usecase UC5  as "Voir le profil extrait"
+  usecase UC6  as "Éditer le profil"
+  usecase UC7  as "Définir poste et ville cibles"
+  usecase UC8  as "Collecter offres API"
+  usecase UC9  as "Charger offres démo"
+  usecase UC10 as "Voir offres classées"
+  usecase UC11 as "Voir explication de score"
+  usecase UC12 as "Générer lettre motivation"
+  usecase UC13 as "Éditer la lettre"
+  usecase UC14 as "Exporter en DOCX"
+  usecase UC15 as "Enregistrer candidature"
+  usecase UC16 as "Mettre à jour statut"
+  usecase UC17 as "Enregistrer entretien obtenu"
+  usecase UC18 as "Voir journal d'activité"
+  usecase UC19 as "Changer de plan (simulation)"
+  usecase UC20 as "Supprimer le compte"
+
+  usecase UC_Chk as "Vérifier règle d'arrêt"
+  usecase UC_Lim as "Vérifier limite du plan"
+  usecase UC_Stop as "Activer règle d'arrêt\n(flag agent_stopped)"
+
+  user --> UC1
+  user --> UC2
+  user --> UC3
+  user --> UC4
+  user --> UC5
+  user --> UC6
+  user --> UC7
+  user --> UC8
+  user --> UC9
+  user --> UC10
+  user --> UC11
+  user --> UC12
+  user --> UC13
+  user --> UC14
+  user --> UC15
+  user --> UC16
+  user --> UC18
+  user --> UC19
+  user --> UC20
+
+  UC10 ..> UC11 : <<include>>
+  UC12 ..> UC13 : <<extend>>
+  UC12 ..> UC14 : <<extend>>
+  UC15 ..> UC_Chk : <<include>>
+  UC15 ..> UC_Lim : <<include>>
+  UC16 ..> UC17 : <<extend>>
+  UC17 ..> UC_Stop : <<include>>
+
+  UC8 --> arbeitnow
+  UC8 --> remotive
+  UC12 --> groq
+}
+@enduml

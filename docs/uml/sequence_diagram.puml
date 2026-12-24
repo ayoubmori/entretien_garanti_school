@@ -1,0 +1,63 @@
+@startuml
+actor Candidat
+participant "Streamlit UI\n(app.py)" as UI
+participant "Agent\n(src/agent.py)" as Agent
+participant "Database\n(src/database.py)" as DB
+participant "Plans\n(src/plans.py)" as Plans
+
+== Scénario principal : enregistrer une candidature ==
+
+Candidat -> UI : Clique « Enregistrer (À envoyer) »
+UI -> Agent : apply_to_job(user_id, job, score, letter, status)
+Agent -> DB : has_obtained_interview(user_id)
+DB --> Agent : False (ou True si arrêt actif)
+
+alt Arrêt actif (users.agent_stopped = 1)
+  Agent --> UI : raise ValueError("Entretien obtenu ...")
+  UI --> Candidat : st.error(...)
+else Arrêt inactif
+  Agent -> DB : get_user(user_id)
+  DB --> Agent : {plan: 'free', ...}
+  Agent -> Plans : get_plan(plan)
+  Plans --> Agent : {max_applications: 5, ...}
+  Agent -> DB : count_applications(user_id)
+  DB --> Agent : used
+
+  alt used >= max_applications
+    Agent --> UI : raise ValueError("Limite du plan ...")
+    UI --> Candidat : st.error(...)
+  else Limite OK
+    Agent -> DB : create_application(user_id, job_id, score, letter, status)
+    DB --> Agent : new_id
+    Agent -> DB : log_activity(user_id, 'CANDIDATURE', '...')
+    Agent --> UI : new_id
+    UI --> Candidat : st.success(...) + rerun
+  end
+end
+
+== Scénario secondaire : entretien obtenu (règle d'arrêt activée) ==
+
+Candidat -> UI : Statut « Entretien obtenu » + clic « Mettre à jour »
+UI -> DB : update_application_status(user_id, app_id, 'entretien')
+DB -> DB : UPDATE applications SET status = 'entretien'
+DB -> DB : UPDATE users SET agent_stopped = 1
+DB --> UI : OK
+UI --> Candidat : Bannière « 🎉 Entretien obtenu ! Règle d'arrêt activée »
+
+== Scénario de persistance : tentative après arrêt ==
+
+Candidat -> UI : Clique « Enregistrer » sur une autre offre
+UI -> Agent : apply_to_job(...)
+Agent -> DB : has_obtained_interview(user_id)
+DB --> Agent : True
+Agent --> UI : raise ValueError
+UI --> Candidat : st.error(...)
+
+== Scénario de reset (démonstration uniquement) ==
+
+Candidat -> UI : Clique « Réinitialiser la règle d'arrêt (démonstration) »
+UI -> DB : reset_agent(user_id)
+DB -> DB : UPDATE users SET agent_stopped = 0
+DB --> UI : OK
+UI --> Candidat : Banner disparaît, candidatures possibles à nouveau
+@enduml

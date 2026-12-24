@@ -1,0 +1,96 @@
+@startuml
+' Conceptual domain model.
+' The implementation uses SQLite tables and Python dicts — not Python classes.
+' Multiplicities and constraints come from src/database.py:_create_schema.
+
+class Utilisateur {
+  +id : INTEGER <<PK>>
+  +name : TEXT
+  +email : TEXT <<UNIQUE>>
+  +password_hash : TEXT
+  +password_salt : TEXT
+  +plan : TEXT {free, pro, premium}
+  +agent_stopped : INTEGER {0, 1}
+  +created_at : TEXT
+}
+
+class Profil {
+  +id : INTEGER <<PK>>
+  +user_id : INTEGER <<FK, UNIQUE>>
+  +full_name : TEXT
+  +email : TEXT
+  +phone : TEXT
+  +city : TEXT
+  +skills : JSON
+  +experiences : List<Experience>
+  +education : List<Education>
+  +languages : JSON
+  +target_title : TEXT
+  +target_city : TEXT
+  +cv_text : TEXT
+  +updated_at : TEXT
+}
+
+class Experience {
+  +company : TEXT
+  +position : TEXT
+  +dates : TEXT
+  +description : List<TEXT>
+  +raw : TEXT
+}
+
+class Education {
+  +degree : TEXT
+  +institution : TEXT
+  +dates : TEXT
+  +raw : TEXT
+}
+
+class Job {
+  +id : INTEGER <<PK>>
+  +source : TEXT
+  +title : TEXT
+  +company : TEXT
+  +city : TEXT
+  +description : TEXT
+  +date_posted : TEXT
+  +url : TEXT
+  +content_hash : TEXT <<UNIQUE>>
+}
+
+class Application {
+  +id : INTEGER <<PK>>
+  +user_id : INTEGER <<FK>>
+  +job_id : INTEGER <<FK>>
+  +score : REAL
+  +cover_letter : TEXT
+  +status : TEXT {a_envoyer, envoyee, reponse, entretien, refus}
+  +created_at : TEXT
+  +updated_at : TEXT
+  +----
+  +UNIQUE(user_id, job_id)
+}
+
+class ActivityLog {
+  +id : INTEGER <<PK>>
+  +user_id : INTEGER <<FK>>
+  +action : TEXT
+  +details : TEXT
+  +created_at : TEXT
+}
+
+class Plan {
+  +label : TEXT
+  +max_applications : INTEGER
+  +llm_enabled : BOOLEAN
+  +interview_prep : BOOLEAN
+}
+
+Utilisateur "1" -- "1" Profil : possède >
+Utilisateur "1" -- "0..*" Application : soumet >
+Utilisateur "1" -- "0..*" ActivityLog : génère >
+Utilisateur "*" -- "1" Plan : "souscrit (simulé)"
+Job "1" -- "0..*" Application : "cible de"
+Profil "1" -- "0..*" Experience : contient >
+Profil "1" -- "0..*" Education : contient >
+@enduml

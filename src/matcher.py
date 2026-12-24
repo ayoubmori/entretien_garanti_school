@@ -52,8 +52,12 @@ def compare_cv_and_job(profile, job, all_job_texts) -> dict:
         skill_score = len(matched) / len(job_skills)
         w_skill, w_cos, w_city = 0.55, 0.30, 0.15
     else:
+        # Skill weight dropped. Renormalize the remaining 0.30 / 0.15
+        # so they sum to 1.0: 0.30/0.45 = 0.6667, 0.15/0.45 = 0.3333.
         skill_score = 0.0
-        w_skill, w_cos, w_city = 0.0, 0.75, 0.25
+        w_skill = 0.0
+        w_cos = 0.30 / (0.30 + 0.15)
+        w_city = 0.15 / (0.30 + 0.15)
 
     cos_score = tfidf_cosine(profile.get("cv_text", ""), job_text, all_job_texts)
 

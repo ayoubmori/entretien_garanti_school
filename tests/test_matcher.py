@@ -41,8 +41,8 @@ class TestMatcher(unittest.TestCase):
                            "tableaux de bord, indicateurs métier.",
         }
         result = compare_cv_and_job(profile, job, [job["description"]])
-        # With no recognizable skills, weights become 0/0.75/0.25.
-        # Score must still be meaningful (> 0) and city bonus = 1.0
+        # With no recognizable skills, the remaining weights are
+        # renormalized: 0.30/0.45 ≈ 0.667, 0.15/0.45 ≈ 0.333.
         self.assertGreater(result["score"], 0.2)
         self.assertEqual(result["city_bonus"], 1.0)
         self.assertEqual(result["skill_score"], 0.0)
